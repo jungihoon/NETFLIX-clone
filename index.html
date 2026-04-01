@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>넷플릭스</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body { background: #000; }
+        #click-to-enter {
+            position: fixed;
+            inset: 0;
+            background: #000;
+            z-index: 99999;
+        }
+        header.navbar, main.container { visibility: hidden; }
+    </style>
+</head>
+<body>
+
+    <!-- 클릭 진입 화면 -->
+    <div id="click-to-enter">
+        <div class="enter-content">
+            <img src="netflix-logo.png" alt="Netflix" class="enter-logo-img">
+            <div class="enter-hint">클릭하여 시작</div>
+            <div class="enter-pulse"></div>
+        </div>
+    </div>
+
+    <!-- 넷플릭스 인트로 화면 -->
+    <div id="netflix-intro" style="display:none;">
+        <div class="intro-content">
+            <img src="netflix-logo2.png" alt="Netflix" class="intro-logo-img">
+        </div>
+    </div>
+
+    <header class="navbar">
+        <div class="navbar-content">
+            <div class="logo" id="logoHome">
+                <img src="netflix-logo.png" alt="Netflix" class="navbar-logo-img">
+            </div>
+            <div class="search-container">
+                <input 
+                    type="text" 
+                    id="searchInput" 
+                    class="search-input" 
+                    placeholder="영화를 검색하세요..."
+                >
+                <button id="searchBtn" class="search-btn">검색</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="featured-section">
+            <h2 class="section-title">역대 흥행작</h2>
+            <div id="movies-grid" class="movies-grid">
+                <!-- 영화 카드가 여기에 동적으로 추가됩니다 -->
+            </div>
+            <div id="loading" class="loading">로딩 중...</div>
+            <div id="error" class="error"></div>
+        </section>
+    </main>
+
+    <!-- 영화 상세 모달 -->
+    <div id="movieModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <div class="modal-body">
+                <img id="modalPoster" src="" alt="포스터" class="modal-poster">
+                <div class="modal-info">
+                    <h2 id="modalTitle"></h2>
+                    <p class="modal-rating">⭐ <span id="modalRating"></span> / 10</p>
+                    <p class="modal-release">개봉일: <span id="modalRelease"></span></p>
+                    <p class="modal-overview" id="modalOverview"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
