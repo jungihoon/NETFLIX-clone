@@ -316,11 +316,52 @@ body {
     margin-bottom: 50px;
 }
 
+.section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
 .section-title {
     font-size: 28px;
     font-weight: bold;
-    margin-bottom: 20px;
     color: var(--light-text);
+    margin: 0;
+}
+
+/* 정렬 버튼 */
+.sort-buttons {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.sort-btn {
+    padding: 7px 14px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: var(--secondary-text);
+    border-radius: 20px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.sort-btn:hover {
+    background: rgba(255, 255, 255, 0.15);
+    color: var(--light-text);
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.sort-btn.active {
+    background: var(--primary-color);
+    border-color: var(--primary-color);
+    color: var(--light-text);
+    font-weight: 600;
 }
 
 /* 영화 그리드 */
@@ -339,6 +380,18 @@ body {
     transition: transform 0.3s ease, box-shadow 0.3s ease;
     height: 300px;
     background-color: var(--hover-color);
+    animation: cardFadeIn 0.4s ease forwards;
+}
+
+@keyframes cardFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .movie-card:hover {
@@ -550,6 +603,31 @@ body {
     line-height: 1.6;
 }
 
+/* 더 보기 버튼 */
+.load-more-btn {
+    display: block;
+    margin: 40px auto 0;
+    padding: 14px 48px;
+    background: transparent;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    color: var(--light-text);
+    font-size: 15px;
+    font-weight: 600;
+    border-radius: 4px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: all 0.25s ease;
+}
+
+.load-more-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: var(--light-text);
+}
+
+.load-more-btn:active {
+    transform: scale(0.97);
+}
+
 /* ===== 반응형 디자인 ===== */
 
 /* 태블릿 가로 (1024px 이하) */
@@ -578,6 +656,20 @@ body {
 
 /* 태블릿 세로 / 큰 모바일 (768px 이하) */
 @media (max-width: 768px) {
+    .section-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .sort-buttons {
+        width: 100%;
+    }
+
+    .sort-btn {
+        font-size: 12px;
+        padding: 6px 12px;
+    }
+
     /* 네비게이션 */
     .navbar {
         padding: 14px 0;

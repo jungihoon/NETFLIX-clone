@@ -15,6 +15,9 @@ const closeBtn = document.querySelector('.close');
 // 상태 관리
 let allMovies = [];
 let currentPage = 1;
+let totalPages = 1;
+let currentSort = 'rating-desc';
+let isSearchMode = false;
 
 // 초기화
 document.addEventListener('DOMContentLoaded', () => {
@@ -130,63 +133,126 @@ function setupEventListeners() {
             closeModal();
         }
     });
+
+    // 더 보기 버튼
+    document.getElementById('load-more-btn').addEventListener('click', () => {
+        fetchTopRatedMovies(currentPage + 1);
+    });
+
+    // 정렬 버튼
+    document.querySelectorAll('.sort-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentSort = btn.dataset.sort;
+            renderMovies(allMovies);
+        });
+    });
+}
+
+// 정렬 함수
+function getSortedMovies(movies) {
+    const sorted = [...movies];
+    switch (currentSort) {
+        case 'rating-desc':
+            return sorted.sort((a, b) => b.vote_average - a.vote_average);
+        case 'rating-asc':
+            return sorted.sort((a, b) => a.vote_average - b.vote_average);
+        case 'title-asc':
+            return sorted.sort((a, b) => a.title.localeCompare(b.title, 'ko'));
+        case 'release-desc':
+            return sorted.sort((a, b) => new Date(b.release_date) - new Date(a.release_date));
+        default:
+            return sorted;
+    }
 }
 
 // 홈으로 이동
 function goHome() {
     searchInput.value = '';
     clearError();
-    fetchNowPlayingMovies();
+    isSearchMode = false;
+    fetchTopRatedMovies(1);
 }
 
-// 현재 상영 중인 영화 가져오기
-async function fetchNowPlayingMovies() {
+// 최고 평점 영화 가져오기
+async function fetchTopRatedMovies(page = 1) {
     try {
-        showLoading();
         clearError();
-        
-        const response = await fetch(
-            `${BASE_URL}/movie/top_rated?api_key=${API_KEY}&language=ko-KR&page=1`
-        );
-        
-        if (!response.ok) {
-            throw new Error('API 요청 실패');
+
+        if (page === 1) {
+            // 첫 로드: 그리드 초기화 후 로딩 표시
+            showLoading();
+        } else {
+            // 더 보기: 기존 카드 유지, 버튼만 로딩 상태로
+            setLoadMoreLoading(true);
         }
-        
+
+        const response = await fetch(
+            `${BASE_URL}/movie/top_rated?api_key=${API_KEY}&language=ko-KR&page=${page}`
+        );
+
+        if (!response.ok) throw new Error('API 요청 실패');
+
         const data = await response.json();
-        allMovies = data.results;
-        renderMovies(allMovies);
+        totalPages = data.total_pages;
+        currentPage = page;
+
+        if (page === 1) {
+            allMovies = data.results;
+            renderMovies(allMovies);
+        } else {
+            const newMovies = data.results;
+            allMovies = [...allMovies, ...newMovies];
+            appendMovies(newMovies);
+        }
+
+        updateLoadMoreBtn();
     } catch (error) {
         showError('영화 데이터를 불러오는 데 실패했습니다. 나중에 다시 시도해주세요.');
         console.error('에러:', error);
     } finally {
         hideLoading();
+        setLoadMoreLoading(false);
+    }
+}
+
+// 더 보기 버튼 업데이트
+function updateLoadMoreBtn() {
+    let btn = document.getElementById('load-more-btn');
+    if (!btn) return;
+
+    if (isSearchMode || currentPage >= totalPages) {
+        btn.style.display = 'none';
+    } else {
+        btn.style.display = 'block';
+        btn.textContent = `더 보기 (${currentPage} / ${totalPages} 페이지)`;
     }
 }
 
 // 영화 검색
 async function handleSearch() {
     const query = searchInput.value.trim();
-    
+
     if (!query) {
-        fetchNowPlayingMovies();
+        isSearchMode = false;
+        fetchTopRatedMovies(1);
         return;
     }
-    
+
     try {
         showLoading();
         clearError();
-        
+        isSearchMode = true;
+
         const response = await fetch(
             `${BASE_URL}/search/movie?api_key=${API_KEY}&language=ko-KR&query=${encodeURIComponent(query)}`
         );
-        
-        if (!response.ok) {
-            throw new Error('검색 실패');
-        }
-        
+
+        if (!response.ok) throw new Error('검색 실패');
+
         const data = await response.json();
-        
+
         if (data.results.length === 0) {
             showError(`"${query}"에 대한 검색 결과가 없습니다.`);
             moviesGrid.innerHTML = '';
@@ -194,6 +260,7 @@ async function handleSearch() {
             allMovies = data.results;
             renderMovies(allMovies);
         }
+        updateLoadMoreBtn();
     } catch (error) {
         showError('검색 중 오류가 발생했습니다.');
         console.error('에러:', error);
@@ -202,18 +269,30 @@ async function handleSearch() {
     }
 }
 
+// fetchNowPlayingMovies → fetchTopRatedMovies 호환
+function fetchNowPlayingMovies() {
+    fetchTopRatedMovies(1);
+}
+
 // 영화 렌더링
+// 전체 새로 그리기
 function renderMovies(movies) {
     moviesGrid.innerHTML = '';
-    
+
     if (movies.length === 0) {
         moviesGrid.innerHTML = '<p style="grid-column: 1/-1; text-align: center;">영화가 없습니다.</p>';
         return;
     }
-    
-    movies.forEach(movie => {
-        const movieCard = createMovieCard(movie);
-        moviesGrid.appendChild(movieCard);
+
+    getSortedMovies(movies).forEach(movie => {
+        moviesGrid.appendChild(createMovieCard(movie));
+    });
+}
+
+// 더 보기: 새 카드만 뒤에 붙이기 (스크롤 위치 유지)
+function appendMovies(newMovies) {
+    getSortedMovies(newMovies).forEach(movie => {
+        moviesGrid.appendChild(createMovieCard(movie));
     });
 }
 
@@ -270,11 +349,24 @@ function closeModal() {
 // UI 상태 관리
 function showLoading() {
     loadingEl.style.display = 'block';
-    moviesGrid.innerHTML = '';
+    moviesGrid.innerHTML = ''; // 첫 로드 때만 호출되므로 초기화 OK
 }
 
 function hideLoading() {
     loadingEl.style.display = 'none';
+}
+
+function setLoadMoreLoading(isLoading) {
+    const btn = document.getElementById('load-more-btn');
+    if (!btn) return;
+    if (isLoading) {
+        btn.textContent = '불러오는 중...';
+        btn.disabled = true;
+        btn.style.opacity = '0.5';
+    } else {
+        btn.disabled = false;
+        btn.style.opacity = '1';
+    }
 }
 
 function showError(message) {

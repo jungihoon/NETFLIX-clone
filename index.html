@@ -54,12 +54,21 @@
 
     <main class="container">
         <section class="featured-section">
-            <h2 class="section-title">역대 흥행작</h2>
+            <div class="section-header">
+                <h2 class="section-title">최고 평점 영화</h2>
+                <div class="sort-buttons">
+                    <button class="sort-btn active" data-sort="rating-desc">⭐ 별점 높은순</button>
+                    <button class="sort-btn" data-sort="rating-asc">⭐ 별점 낮은순</button>
+                    <button class="sort-btn" data-sort="title-asc">🔤 제목순</button>
+                    <button class="sort-btn" data-sort="release-desc">🗓 최신순</button>
+                </div>
+            </div>
             <div id="movies-grid" class="movies-grid">
                 <!-- 영화 카드가 여기에 동적으로 추가됩니다 -->
             </div>
             <div id="loading" class="loading">로딩 중...</div>
             <div id="error" class="error"></div>
+            <button id="load-more-btn" class="load-more-btn" style="display:none;">더 보기</button>
         </section>
     </main>
 
